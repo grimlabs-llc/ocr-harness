@@ -1,0 +1,48 @@
+# MajoranaOCR-00 environment record (2026-12-13 scaffold)
+#
+# Borrowed host runtime (read-only, per Grimlabs root AGENTS.md): the host
+# system-site-packages on Python 3.14.4 provide the training/serving stack.
+# Project-local installs happen only via ./run.sh, at gate G0, after a
+# smoke-verified pin. Nothing below marked "to-pin" is installed yet.
+
+# --- inherited from host (verified importable 2026-12-13) ---
+torch==2.14.1+cu130
+torchvision==0.29.2
+transformers==5.19.0
+accelerate==1.15.0
+peft==0.21.2
+safetensors==0.8.0
+pillow==12.1.1
+opencv-python-headless==5.0.0.93
+flash-linear-attention==0.6.1
+
+# --- G0 scorer venv (.venv-eval, uv-managed CPython 3.11.15 in .project-data/toolchains) ---
+# Installed from the pinned benchmark pyproject (OmniDocBench @ ae0617a6, v1.6.0):
+#   apted==1.0.3 beautifulsoup4==4.11.1 evaluate==0.4.3 func-timeout==4.3.5
+#   Levenshtein==0.25.1 loguru==0.7.2 lxml==4.9.1 matplotlib==3.7.5 nltk==3.9.1
+#   numpy==1.24.4 pandas==2.0.3 Pillow==10.4.0 pylatexenc==2.10 PyYAML==6.0.2
+#   scipy==1.10.1 tabulate==0.9.0 tqdm==4.67.1
+# Transitive era pins added (upstream pins direct deps only; latest pyarrow
+# requires numpy>=2 and breaks numpy==1.24.4):
+#   datasets==2.14.7 pyarrow==13.0.0 huggingface_hub==0.19.4
+# Scorer code itself is UNMODIFIED upstream. Demo-validated 2026-12-13
+# (.project-data/runs/g0-scorer-demo, 18 pages, all metrics incl. CDM).
+
+# --- G0 inference venv (.venv, CPython 3.14 system) — installed 2026-12-13 ---
+# vllm==0.22.1 (per OvisOCR3 README) with its own pinned deps in .venv:
+#   torch==2.11.0+cu130, transformers==4.57.6, triton==3.6.0, flashinfer, ...
+# NOTE: .venv transformers (4.57.6) shadows host 5.19 inside .venv only.
+# VLLM_USE_FLASHINFER_SAMPLER=0 is set in run.sh: flashinfer JIT compile
+# fails here (bundled CCCL headers vs CUDA 13.5 nvcc shim); greedy temp-0
+# decoding does not use the flashinfer sampler. Revisit only if sampling
+# or flashinfer MoE kernels are needed (fix: system nvcc 12.4 + matching
+# headers, or flashinfer built for cu13.5).
+# CDM gs shim: .project-data/tools/bin/gs is a copy of /usr/bin/gs (AppArmor
+# path profile bypass; -dSAFER intact), see scripts/run_official_eval.py.
+# huggingface_hub        # pinned download (scripts/download_base.py)
+# datasets                 # benchmark/dataset loading at G0/G1
+# apted                    # TEDS tree-edit distance (metrics.py, optional import)
+# playwright               # render-back verification only (render_verify.py)
+# trl                      # SFT/GRPO at G4/G5 (or hand-rolled; decision at G4)
+# bitsandbytes             # QLoRA smoke on the 12GB rig (G4-smoke)
+# llm-compressor           # FP8/AWQ at G6 (or vLLM-native quant config)

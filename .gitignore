@@ -1,0 +1,22 @@
+# Project runtime data / downloaded models / datasets / receipts
+.project-data/
+# Local virtual environments
+.venv/
+.venv-eval/
+# Scorer output scratch directory at project root
+result/
+# Build/cache artifacts
+__pycache__/
+*.pyc
+*.pyo
+ocr-bench/target/
+.pytest_cache/
+*.log
+.DS_Store
+# Local secrets (XS1000 UUID) — never commit
+.env
+# Internal strategy/session docs, benchmark crate, release paper (kept local only)
+PLAN.md
+CONTEXT.md
+ocr-bench/
+paper/

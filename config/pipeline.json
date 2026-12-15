@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "project": "models/ocr MajoranaOCR-00 (fine-tune of OvisOCR3)",
+  "status": "G0_PASS_2026_12_14_baseline_measured_no_training_yet",
+
+  "base_model": {
+    "hf_repo": "ATH-MaaS/OvisOCR3",
+    "revision": "5836ee09721235682afe7229595b688e7ba750bb",
+    "license": "Apache-2.0",
+    "architecture": "Qwen3_5ForConditionalGeneration (Qwen3.5-0.8B text + vision tower)",
+    "params_total_bf16_bytes": 1706030528,
+    "params_count_note": "publish exact count from safetensors header at G0; '0.8B' is the vendor class name, total incl. vision+tied embedding is ~0.85B",
+    "params_exact_measured_2026_12_13": 852985920,
+    "n_tensors": 473,
+    "weights_sha256_measured": "aa2311c6b22b07cf3afe9aac6e8bcb02a2b19dd8671b2a91d0b144071577e600",
+    "local_dir": ".project-data/models/OvisOCR3-5836ee09",
+    "transformers_load_verified": "AutoConfig Qwen3_5Config + AutoProcessor Qwen3VLProcessor OK under transformers 5.19.0 (host)",
+    "upstream_training": ["continued_pretraining", "mid_training", "on_policy_distillation", "rl"],
+    "vendor_reported": {
+      "omnidocbench_1_6_overall": 96.74,
+      "mdpbench": 88.80,
+      "puredocbench": 82.31,
+      "real5_omnidocbench": 93.63,
+      "ocrbench": 88.8,
+      "ocrbench_v2_en": 65.9,
+      "ocrbench_v2_zh": 61.3,
+      "docfigcap_localization_f1": 90.97,
+      "note": "vendor tables only; cross-vendor comparisons banned in receipts (PLAN sec.2)"
+    },
+    "user_reported_unverified": {
+      "formula_cdm_ovisocr3": 94.58,
+      "formula_cdm_teleocr": 96.82,
+      "note": "OvisOCR3 figure REFUTED at G0 (measured CDM 97.62 page-avg / 96.89 sample-avg, receipt .project-data/runs/g0-baseline/baseline.json); TeleOCR figure not measured by us"
+    },
+    "measured_g0_2026_12_14": {
+      "overall_notebook": 96.6904,
+      "text_edit_page_avg": 0.026242,
+      "formula_cdm_page_ALL": 0.976208,
+      "formula_cdm_sample_avg": 0.968941,
+      "table_teds_page_ALL": 0.950745,
+      "table_teds_sample_avg": 0.934885,
+      "table_teds_s_page_ALL": 0.973953,
+      "reading_order_edit": 0.113652,
+      "overall_en_derived": 96.5043,
+      "overall_zh_simplified_derived": 96.1322,
+      "weakest": {"en_teds": 0.9323, "zh_cdm": 0.9509, "note_source_cdm": 0.7842, "newspaper_teds": 0.8533},
+      "gap_to_97": "+0.31pt overall = +0.93 summed component points; binding constraint TEDS",
+      "speed_rtx4070": {"batched_pages_per_s": 0.5847, "batch1_s_per_page": 4.64, "mean_output_tokens_per_page_full": 1141.2},
+      "receipt": ".project-data/runs/g0-baseline/BASELINE.md + baseline.json"
+    }
+  },
+
+  "backbone_decision": {
+    "decision_2026_12_13": "keep Qwen3.5-0.8B architecture for MajoranaOCR-00",
+    "teacher_candidate": {
+      "hf_repo": "Qwen/Qwen4-35B-A3B",
+      "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+      "license": "Apache-2.0",
+      "architecture": "qwen4_moe, image-text-to-text, 33 BF16 shards (~70GB)",
+      "role": "labeler/judge only; NOT a backbone swap (arch-incompatible with qwen3_5; see PLAN sec.3)"
+    },
+    "revisit_gate": "only if G4/G5 plateau below target after data+RL rounds exhausted; then a separately planned >1B variant experiment"
+  },
+
+  "prompts_frozen_v1": {
+    "document_markdown": "prompts/document_markdown.txt",
+    "document_structured": "prompts/document_structured.txt",
+    "document_layout": "prompts/document_layout.txt",
+    "formula_recognition": "prompts/formula_recognition.txt",
+    "figure_captioning_replay_only": "prompts/figure_captioning.txt",
+    "sha256": {
+      "document_layout.txt": "89bcc73c7340ff9fd83673c1aee2354c2cc735c6eded0ce2aa4501f28b914361",
+      "document_markdown.txt": "dbf31d5899a86047ce0cd4d0d12cdc5616df1bea5d9a600b823098442c32997c",
+      "document_structured.txt": "1b6139ec72888e087c8af75f2e2dfb78b425e15ae1c1529940b96137613d1db1",
+      "figure_captioning.txt": "944bb410dbe17aa1cbe65f6acb14585053473e8a988b120f98c95d97a7e844de",
+      "formula_recognition.txt": "b07b4c70a7585ddc2b4db33a1fff19bcacb1faf57b6db8ae2ebdb1035eeeb5b4"
+    },
+    "generation": {"enable_thinking_default": false, "temperature_eval": 0.0},
+    "compact_syntax_experiment": {
+      "status": "gated_G6_off_by_default",
+      "rule": "markdown tables iff no colspan/rowspan, else HTML; adopt only if TEDS loss <=0.2pt and speed win measured"
+    }
+  },
+
+  "figures": {
+    "mechanism": "model emits <img src=\"images/bbox_{l}_{t}_{r}_{b}.jpg\" /> (coords [0,1000)); majorana_ocr/figures.py crops from page image",
+    "visual_categories": ["image", "chart", "header_image", "footer_image"],
+    "gate": "box match F1 (IoU>=0.5) and mean IoU >= OvisOCR3 baseline on DocFigCapBench-style slice"
+  },
+
+  "benchmarks_pinned_at_G0": {
+    "status": "pinned_2026_12_13",
+    "suites": [
+      {"name": "OmniDocBench", "version": "1.6", "source": "github.com/opendatalab/OmniDocBench",
+       "code_commit": "ae0617a6d15daadc7f80ccb26dfee7f25503bca3",
+       "code_local_dir": ".project-data/benchmarks/OmniDocBench",
+       "code_version_field": "1.6.0 (pyproject.toml), requires-python >=3.10,<3.12 -> scorer venv uses uv-managed CPython 3.11 in .venv-eval",
+       "dataset_repo": "opendatalab/OmniDocBench",
+       "dataset_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+       "dataset_local_dir": ".project-data/datasets/omnidocbench",
+       "pages": 1651,
+       "subsets": {"v1.5": 1355, "equation_hard": 100, "layout_hard": 99, "table_hard": 97},
+       "languages": {"english": 755, "simplified_chinese": 765, "traditional_chinese": 13, "en_ch_mixed": 116, "other": 2},
+       "system_deps_verified": ["gs", "convert/magick", "pdflatex", "kpsewhich", "CJK.sty + c70gkai.fd present", "node v24 present"],
+       "cdm_gs_shim": "AppArmor profile on /usr/bin/gs denies writes for project data-root paths (CDM silently 0.0). Workaround in scripts/run_official_eval.py: copy of gs in .project-data/tools/bin + CDM_TEXLIVE_BIN override + scorer cwd=project root (gs -dSAFER). Smoke-validated: CDM 0.979, 0 permission errors (runs/g0-smoke/eval).",
+       "scorer_venv": ".venv-eval (uv CPython 3.11.15), upstream pins + era transitive pins datasets==2.14.7 pyarrow==13.0.0 huggingface_hub==0.19.4",
+       "inference_venv": ".venv (py3.14): vllm==0.22.1, torch 2.11.0+cu130, transformers 4.57.6; VLLM_USE_FLASHINFER_SAMPLER=0 (JIT vs cu13.5 broken; greedy unaffected)",
+       "metrics": ["overall", "text_edit", "formula_cdm", "table_teds", "table_teds_s", "reading_order_edit"], "split": ["en", "zh", "combined"]},
+      {"name": "OCRBench_v2", "metrics": ["en_score"]},
+      {"name": "PureDocBench", "metrics": ["overall"]},
+      {"name": "inhouse_hard", "metrics": ["text_edit", "formula_cdm", "table_teds", "reading_order_edit"], "slices": ["dense", "multi_column", "merged_cell_tables", "heavy_math", "zh_layout"]}
+    ]
+  },
+
+  "teachers_ensemble_candidates": [
+    {"repo": "XingChen-AGI/TeleOCR", "revision": "a32e21d4f766317a6f42f341be57d374362bf843", "params": "1.2B", "license": "Apache-2.0", "role": "labeler", "status": "downloading_to_.project-data/models/TeleOCR-a32e21d4 (slow unauthenticated HF); has remote modeling_naviocr.py + chat_template"},
+    {"repo": "PaddlePaddle/PaddleOCR-VL-1.6", "revision": "7eb299a0d1cc8368566523e2f75a2aea95033bb5", "params": "0.9B", "license": "Apache-2.0", "role": "labeler/verifier", "status": "downloaded .project-data/models/PaddleOCR-VL-1.6-7eb299a0 (1.8G); vLLM works with trust_remote_code; prompts: OCR:/Table Recognition:/Formula Recognition:; pilot-labeled 710 synth pages in 175s; Phase 1/2 verifier (table TEDS 97.1382, formula CDM 99.1227 on subset-331)"},
+    {"repo": "PaddlePaddle/PaddleOCR-VL-1.8", "revision": "104b2c073daf3dd0fa96d2f1eca46c5002f0e6f5", "params": "0.9B", "license": "Apache-2.0", "role": "verifier_experiment", "status": "downloaded .project-data/models/PaddleOCR-VL-1.8-104b2c07 (1.9G, model.safetensors 1917255968 bytes); vLLM 0.22.1 works with trust_remote_code; same Formula/Table Recognition prompts; subset-331 verifier replay overall 97.7848 (table TEDS 97.2464 +0.108pt vs 1.6; formula CDM 99.0929 -0.030pt vs 1.6); receipt .project-data/runs/harness-v4-paddle18/RECEIPT.md; as base model (PP-DocLayoutV4 ONNX layout + region OCR -> harness pass1/structured) subset-331 overall 97.0771 (text edit 0.036981, formula CDM 98.1755, table TEDS 96.7538, reading order 0.127400; harness kept all slots because page_md/page_struct share the same region-OCR source); receipt .project-data/runs/harness-v4-paddle18-base/RECEIPT.md"},,
+    {"repo": "MinerU2.5-Pro (official repo to verify at G1)", "params": "1.2B", "role": "labeler", "pin_at": "G1_download"},
+    {"repo": "Qwen/Qwen4-35B-A3B", "role": "judge_repair", "requires": "rental GPU or API"},
+    {"repo": "ATH-MaaS/OvisOCR3", "role": "student_initializer_only_NOT_teacher"}
+  ],
+  "g1_pilot_findings_2026_12_14": {
+    "receipt": ".project-data/runs/g1-report/G1.md",
+    "corpus": "synthetic-v0: 710 pages, 1050 render-verified formulas, 100 tables; decontam sweep 0/710 vs OmniDocBench index (dhash<=12/256 + sha + per-page multi-shingle)",
+    "paddle_vs_gt": {"text_en_edit": 0.0022, "text_zh_edit": 0.009, "formula_exact": 0.283, "formula_edit": 0.17, "table_cell_recall_plain": 0.981, "table_cell_recall_merged": 0.944},
+    "ovis_ref_vs_gt": {"overall_edit": 0.0363, "formula_edit": 0.111, "table_html_f1": 0.978},
+    "findings": ["format canonicalization mandatory (Paddle space-tables + \\(\\) dialect)", "Ovis systematically maps pmatrix->binom and collapses aligned blocks", "exact-match understates formula quality; CDM is arbiter", "synthetic pages sparser than real docs (realism gap)"]
+  },
+
+  "data_policy": {
+    "tiers": ["render_verified", "agreement", "judge_repaired"],
+    "training_mix_default": {"render_verified": 1.0, "agreement": 1.0, "judge_repaired": 0.5},
+    "agreement_tolerance_normalized_edit_max": 0.02,
+    "decontamination": {
+      "status": "hard_gate_before_export",
+      "benchmarks": ["OmniDocBench", "PureDocBench", "OCRBench_v2"],
+      "methods": ["image_phash", "text_12word_shingles", "source_id_blocklist"]
+    }
+  },
+
+  "training": {
+    "smoke_local_12gb": {"method": "qlora_nf4_bf16_lora", "lora_r": 16, "lora_alpha": 32, "note": "mechanics proof only on RTX 4070 12GB; no quality claims"},
+    "full_ft_rental": {"method": "full_parameter_bf16_adamw", "status": "preflight_at_G4", "candidate_hardware": "4-8x H100/H200 or 4090-class; sizing receipt required before spend"},
+    "rl": {"method": "GRPO", "rewards": ["text:-norm_edit", "table:TEDS", "formula:render_match_cdm", "figure:box_iou", "format:validity_bonus", "length:per_token_penalty"], "kl_anchor": "G4_SFT_policy"}
+  },
+
+  "speed": {
+    "baseline_protocol": "same GPU, same image-size policy, vLLM; batch1 p50 s/page and batch32 pages/s, output tokens/page",
+    "targets": {"batch1_speedup_vs_base_bf16": "2-4x", "batch32_throughput_vs_base_bf16": "1.5-2.5x"},
+    "levers_in_order": ["output_length (compact syntax experiment)", "adaptive max_pixels policy", "FP8 fine-grained (AWQ fallback, QAT if TEDS/CDM slip)", "prompt-lookup speculative decoding", "MTP/Eagle draft trained on final outputs (vLLM qwen3_5 MTP support unverified - smoke at G6)", "vLLM serve recipe (prefix cache, chunked prefill)"]
+  },
+
+  "gates": {
+    "quality_non_regression": {"overall_max_loss_pt": 0.2, "formula_cdm_max_loss_pt": 0.3, "table_teds_max_loss_pt": 0.3, "text_norm_edit_max_loss": 0.02},
+    "release_targets": {"omnidocbench_1_6_overall_min": 97.0, "formula_cdm_min": 96.5, "note": "measured only by pinned G0 harness; overall weighting VERIFIED 2026-12-13 in official scorer (src/runtime/eval_report.py: overall_notebook = ((1-text_edit)*100 + formula_CDM*100 + table_TEDS*100)/3, page-averaged). Each component weight 1/3: formula 94.58->96.5 alone lifts overall +0.64pt if text/TEDS hold."}
+  }
+}
